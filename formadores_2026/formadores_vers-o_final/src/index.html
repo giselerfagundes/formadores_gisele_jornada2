@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ganhando o Mundo - Guia de Retorno NRE Ibaiti</title>
+    <!-- Google Fonts & Font Awesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Arquivo CSS Externo -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ELEMENTO DA FAIXA / MÁSCARA DE LEITURA PARA TDAH -->
+    <div id="reading-guide"></div>
+
+    <!-- SVG INVISÍVEL PARA APLICAÇÃO DOS FILTROS DE DALTONISMO -->
+    <svg style="display: none;">
+        <defs>
+            <filter id="protanopia-filter">
+                <feColorMatrix type="matrix" values="0.56667, 0.43333, 0, 0, 0  0.55833, 0.44167, 0, 0, 0  0, 0.24167, 0.75833, 0, 0  0, 0, 0, 1, 0"/>
+            </filter>
+            <filter id="deuteranopia-filter">
+                <feColorMatrix type="matrix" values="0.625, 0.375, 0, 0, 0  0.7, 0.3, 0, 0, 0  0, 0.3, 0.7, 0, 0  0, 0, 0, 1, 0"/>
+            </filter>
+            <filter id="tritanopia-filter">
+                <feColorMatrix type="matrix" values="0.95, 0.05, 0, 0, 0  0, 0.43333, 0.56667, 0, 0  0, 0.475, 0.525, 0, 0  0, 0, 0, 1, 0"/>
+            </filter>
+        </defs>
+    </svg>
+
+    <!-- BOTÃO FLUTUANTE DE ACESSIBILIDADE -->
+    <button class="a11y-widget-btn" onclick="toggleA11yPanel()" aria-label="Abrir Painel de Acessibilidade">
+        <i class="fa-solid fa-universal-access"></i>
+    </button>
+
+    <!-- PAINEL DE ACESSIBILIDADE ESTILO PERTO DIGITAL -->
+    <div class="a11y-panel" id="a11yPanel" role="dialog" aria-label="Painel de Acessibilidade">
+        <div class="a11y-header">
+            <div class="logo-area">
+                <i class="fa-solid fa-universal-access"></i> Acessibilidade
+            </div>
+            <div class="a11y-header-actions">
+                <button onclick="toggleA11yPanel()">Fechar</button>
+            </div>
+        </div>
+
+        <div class="a11y-sub-bar">
+            <span>Acessibilidade Digital</span>
+            <button onclick="resetAllA11y()">Restaurar Configurações</button>
+        </div>
+
+        <div class="a11y-body">
+            <div class="a11y-section-title">
+                <i class="fa-solid fa-user-gear"></i> Perfis de Acessibilidade
+            </div>
+
+            <!-- PERFIL TDAH / MÁSCARA DE LEITURA -->
+            <div class="a11y-card">
+                <div class="a11y-card-info">
+                    <div class="a11y-icon"><i class="fa-solid fa-brain"></i></div>
+                    <div class="a11y-text">
+                        <h4>TDAH (Máscara de Leitura)</h4>
+                        <p>Ativa uma régua/faixa guia que segue o mouse para focar no texto.</p>
+                    </div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-tdah" onchange="toggleTDAHMode(this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <!-- PERFIL DALTONISMO -->
+            <div class="a11y-card">
+                <div class="a11y-card-info">
+                    <div class="a11y-icon"><i class="fa-solid fa-eye"></i></div>
+                    <div class="a11y-text">
+                        <h4>Daltonismo</h4>
+                        <p>Ativa o ajuste de cor e destaca o contraste do site.</p>
+                    </div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-colorblind" onchange="toggleColorblindMode(this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <!-- OPÇÕES DE DALTONISMO -->
+            <div id="colorblind-selector-container" style="display: none; padding: 0 5px 10px 5px;">
+                <label style="font-size: 0.75rem; font-weight: 600; color: #475569;">Selecione o Tipo:</label>
+                <select id="colorblind-type" class="a11y-select-custom" onchange="changeColorblindType(this.value)">
+                    <option value="protanopia">Protanopia (Dificuldade com Vermelho)</option>
+                    <option value="deuteranopia">Deuteranopia (Dificuldade com Verde)</option>
+                    <option value="tritanopia">Tritanopia (Dificuldade com Azul)</option>
+                </select>
+            </div>
+
+            <!-- PERFIL BAIXA VISÃO -->
+            <div class="a11y-card">
+                <div class="a11y-card-info">
+                    <div class="a11y-icon"><i class="fa-solid fa-magnifying-glass-plus"></i></div>
+                    <div class="a11y-text">
+                        <h4>Baixa Visão / Alto Contraste</h4>
+                        <p>Amplia textos e aplica o modo escuro de alto contraste.</p>
+                    </div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-lowvision" onchange="toggleLowVision(this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <!-- PERFIL LEITOR DE TELA / NAVEGAÇÃO TECLADO -->
+            <div class="a11y-card">
+                <div class="a11y-card-info">
+                    <div class="a11y-icon"><i class="fa-solid fa-keyboard"></i></div>
+                    <div class="a11y-text">
+                        <h4>Navegação por Teclado</h4>
+                        <p>Destaca botões e elementos focados para leitores de tela.</p>
+                    </div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-blind" onchange="toggleBlindMode(this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <!-- CONTROLE DE TAMANHO DE FONTE -->
+            <div class="a11y-section-title" style="margin-top: 15px;">
+                <i class="fa-solid fa-font"></i> Tamanho do Texto
+            </div>
+
+            <div class="a11y-card" style="justify-content: space-around;">
+                <button onclick="changeFontSize(1)" style="padding: 6px 16px; cursor:pointer; font-weight:bold;">A+</button>
+                <button onclick="changeFontSize(-1)" style="padding: 6px 16px; cursor:pointer; font-weight:bold;">A-</button>
+                <button onclick="resetFontSize()" style="padding: 6px 16px; cursor:pointer;">Restaurar</button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- HEADER / HERO SECTION -->
+    <header role="banner">
+        <div class="header-content">
+            <span class="badge-edition"><i class="fa-solid fa-plane-arrival"></i> Edição 2025/2026</span>
+            <h1>Guia de Retorno ao Brasil</h1>
+            <p>Orientações para elaboração do Projeto de Implementação e Plano de Estudos - Programa Ganhando o Mundo</p>
+        </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main id="main-content" class="container">
+
+        <!-- CARDS INFORMATIVOS SUPERIORES -->
+        <section class="top-cards" aria-label="Informações Principais">
+            <div class="info-card">
+                <i class="fa-solid fa-user-tie"></i>
+                <div>
+                    <h3>Responsável no NRE de Ibaiti</h3>
+                    <p>Gisele Ramos Fagundes</p>
+                </div>
+            </div>
+
+            <div class="info-card classroom-card">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <div>
+                    <h3>Turma no Google Classroom</h3>
+                    <p>Acesse as Atividades</p>
+                    <a href="https://classroom.google.com/c/ODcwMjc4Mzg1NzQ4?cjc=y6c25dxq" target="_blank" class="btn-classroom">
+                        Entrar na Turma <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- BANNER DESTAQUE -->
+        <section class="featured-banner-section">
+            <div class="featured-banner-container">
+                <img src="https://i.postimg.cc/Dzz4K2qW/Banner-ilustrado-estilo-cartoon-moderno-e-colorido-sobre-programa-de-intercambio-cultural-No-centro.jpg" 
+                     alt="Ilustração do Programa de Intercâmbio Cultural Ganhando o Mundo">
+            </div>
+        </section>
+
+        <div class="section-title">
+            <h2>Passo a Passo das Ações Obrigatórias</h2>
+        </div>
+
+        <!-- TIMELINE PASSO A PASSO -->
+        <div class="timeline">
+
+            <!-- PASSO 1 DA TIMELINE -->
+            <article class="timeline-step">
+                <div class="step-number">1</div>
+                <h3 class="step-title">
+                    <i class="fa-solid fa-diagram-project"></i>
+                     Passo 1: Desenvolvimento do Projeto Interdisciplinar
+                </h3>
+                <p>Os estudantes egressos deverão elaborar e implementar um projeto interdisciplinar compartilhando e multiplicando os conhecimentos e experiências vivenciadas no intercâmbio com a sua comunidade escolar.</p>
+                
+                <div class="deadline-highlight">
+                    <i class="fa-solid fa-calendar-check fa-lg"></i>
+                    <div>
+                        <strong>Prazo de Entrega Final:</strong> Até dia <strong>31/08/2026</strong> ao Técnico do Programa no NRE.
+                        <br><small>A implementação da proposta pode ser realizada até o final do 1º semestre de 2026 na escola de sua matrícula.</small>
+                    </div>
+                </div>
+
+                <h4 style="margin-top: 1.5rem; color: var(--dark-blue);">Estrutura Básica do Projeto:</h4>
+                
+                <!-- GRID DOS 4 QUADROS SOLICITADOS -->
+                <div class="template-grid">
+                    <div class="template-box">
+                        <i class="fa-solid fa-heading"></i>
+                        <h4>Identificação & Tema</h4>
+                        <p>Título, eixo temático (cultura, idiomas, cidadania, etc.) e dados do estudante/orientador.</p>
+                    </div>
+                    <div class="template-box">
+                        <i class="fa-solid fa-bullseye"></i>
+                        <h4>Objetivos & Justificativa</h4>
+                        <p>Meta principal, objetivos específicos e a importância da proposta para a comunidade.</p>
+                    </div>
+                    <div class="template-box">
+                        <i class="fa-solid fa-list-check"></i>
+                        <h4>Plano de Ação</h4>
+                        <p>Pré-produção, execução (oficinas, palestras, mídias) e pós-produção com cronograma.</p>
+                    </div>
+                    <div class="template-box">
+                        <i class="fa-solid fa-camera"></i>
+                        <h4>Resultados & Anexos</h4>
+                        <p>Resultados esperados, fotos, vídeos da prática e referências no padrão ABNT.</p>
+                    </div>
+                </div>
+
+                <div class="legal-refs">
+                    <i class="fa-solid fa-scale-balanced"></i> <strong>Amparo Legal:</strong> Edital nº 27/2025 (Item 13.9, 'a' e 'c') e Edital nº 26/2024 - GS/SEED (Item 13.8, 'a' e 'c').
+                </div>
+            </article>
+
+            <!-- PASSO 2 DA TIMELINE -->
+            <article class="timeline-step">
+                <div class="step-number">2</div>
+                <h3 class="step-title">
+                    <i class="fa-solid fa-book-open-reader"></i>
+                    Passo 2: Realização do Plano de Estudos
+                </h3>
+                <p>Para a conclusão das atividades dos componentes curriculares e áreas da matriz do Ensino Médio que não constaram no currículo da escola do país de destino (ou complementação de carga horária/conteúdo).</p>
+
+                <div style="background-color: #f8fafc; border-left: 4px solid var(--primary-blue); padding: 1rem; margin: 1rem 0; border-radius: 8px;">
+                    <p><strong>Como Funciona:</strong> A realização do plano de estudos será iniciada à medida que os históricos escolares do exterior e suas respectivas <strong>traduções juramentadas</strong> forem recebidos pela instituição de ensino.</p>
+                </div>
+
+                <ul style="margin-left: 1.5rem; color: #4a5568;">
+                    <li style="margin-bottom: 0.5rem;">A Comissão Escolar fará a análise comparativa do currículo estrangeiro com a Matriz Curricular do Paraná.</li>
+                    <li style="margin-bottom: 0.5rem;">Estudantes do Ensino Técnico (Docência, Enfermagem, Agrícola, etc.) devem atentar-se aos relatórios específicos de vivência da área.</li>
+                    <li>As atividades concluídas garantirão a revalidação e a equivalência de estudos no Sistema SERE.</li>
+                </ul>
+
+                <div class="legal-refs">
+                    <i class="fa-solid fa-scale-balanced"></i> <strong>Amparo Legal:</strong> Instrução Normativa Conjunta nº 008/2024 - DEDUC/DPGE/SEED e Orientação Conjunta nº 012/2024 - DEDUC/DPGE/SEED.
+                </div>
+            </article>
+
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <p><strong>Programa Ganhando o Mundo</strong> — Secretaria da Educação do Estado do Paraná (SEED/PR)</p>
+        <p>Núcleo Regional da Educação de Ibaiti | Responsável: <strong>Gisele Ramos Fagundes</strong></p>
+    </footer>
+
+    <!-- Arquivo JavaScript Externo -->
+    <script src="script.js"></script>
+</body>
+</html>
